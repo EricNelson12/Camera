@@ -9,4 +9,10 @@
         <item>10s</item>
     </array>
 
+    <!-- In the order of CamConfig.MicSource -->
+    <string-array name="mic_source_options">
+        <item>Phone</item>
+        <item>Wired / USB</item>
+    </string-array>
+
 </resources>

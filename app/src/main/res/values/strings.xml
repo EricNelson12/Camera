@@ -55,6 +55,8 @@
     <string name="play_preview">Play Preview</string>
     <string name="aspect_ratio">Aspect Ratio</string>
     <string name="include_audio">Include Audio</string>
+    <string name="microphone">Microphone</string>
+    <string name="mic_source_unavailable_during_recording">Stop recording to change the microphone</string>
     <string name="enable_eis">Enable EIS</string>
     <string name="video_quality">Video Quality</string>
     <string name="optimize_for">Optimize for</string>

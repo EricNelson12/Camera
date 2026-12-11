@@ -48,6 +48,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.GroupableFeatures
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
+import androidx.camera.video.AudioSpec
 import androidx.camera.video.Recorder
 import androidx.camera.video.VideoCapture
 import androidx.camera.video.internal.muxer.MediaMuxerImpl
@@ -106,6 +107,17 @@ class CamConfig(private val mActivity: MainActivity) {
         PORTRAIT(0)
     }
 
+    /**
+     * Where video audio is recorded from. The platform audio policy routes CAMCORDER to the phone's
+     * own microphones even when an external one is plugged in, while MIC prefers a wired headset,
+     * USB headset or USB audio device (such as a lapel mic or its receiver) and falls back to the
+     * phone's microphone when none is connected.
+     */
+    enum class MicSource(val audioSource: Int) {
+        PHONE(AudioSpec.SOURCE_CAMCORDER),
+        EXTERNAL(AudioSpec.SOURCE_MIC)
+    }
+
     object SettingValues {
 
         object Key {
@@ -114,6 +126,7 @@ class CamConfig(private val mActivity: MainActivity) {
             const val FLASH_MODE = "flash_mode"
             const val GRID = "grid"
             const val ORIENTATION_LOCK = "orientation_lock"
+            const val MIC_SOURCE = "mic_source"
 
             // obsolete, split into WAIT_FOR_FOCUS_LOCK and PHOTO_QUALITY
             const val EMPHASIS_ON_QUALITY = "emphasis_on_quality"
@@ -441,6 +454,14 @@ class CamConfig(private val mActivity: MainActivity) {
         ) { OrientationLock.OFF }
         set(value) {
             commonPref.edit().putInt(SettingValues.Key.ORIENTATION_LOCK, value.ordinal).apply()
+        }
+
+    var micSource: MicSource
+        get() = MicSource.entries.getOrElse(
+            commonPref.getInt(SettingValues.Key.MIC_SOURCE, 0)
+        ) { MicSource.PHONE }
+        set(value) {
+            commonPref.edit().putInt(SettingValues.Key.MIC_SOURCE, value.ordinal).apply()
         }
 
     var gridType: GridType = SettingValues.Default.GRID_TYPE
@@ -1737,6 +1758,10 @@ class CamConfig(private val mActivity: MainActivity) {
                 // is what every release up to 1.5 used, keeps up. Both live in an internal
                 // package, so this has to be re-checked on every camera-video upgrade.
                 recorderBuilder.setMuxerFactory { MediaMuxerImpl() }
+
+                // Only reaches the AudioRecord, not the camera session, so the snapshot probe key
+                // does not need it.
+                recorderBuilder.setAudioSource(micSource.audioSource)
 
                 if (!usesFeatureGroup) {
                     recorderBuilder.setQualitySelector(QualitySelector.from(videoQuality))

@@ -69,6 +69,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
     private lateinit var vQAdapter: ArrayAdapter<String>
     private var focusTimeoutSpinner: Spinner
     private var timerSpinner: Spinner
+    private var micSourceSpinner: Spinner
 
     var mScrollView: ScrollView
     var mScrollViewContent: View
@@ -83,6 +84,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
     private val timeOptions = mActivity.resources.getStringArray(R.array.time_options)
 
     private var includeAudioSetting: View
+    private var micSourceSetting: View
     private var enableEISSetting: View
     private var selfIlluminationSetting: View
     private var videoQualitySetting: View
@@ -334,10 +336,41 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
 
         restoreTimerDuration()
 
+        micSourceSpinner = binding.micSourceSpinner
+        micSourceSpinner.setSelection(camConfig.micSource.ordinal, false)
+        micSourceSpinner.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    p0: AdapterView<*>?,
+                    p1: View?,
+                    position: Int,
+                    p3: Long
+                ) {
+                    val source = CamConfig.MicSource.entries[position]
+                    if (source == camConfig.micSource) return
+
+                    // The source is fixed when the Recorder is built, and rebuilding it ends the
+                    // recording.
+                    if (mActivity.videoCapturer.isRecording) {
+                        mActivity.showMessage(getString(R.string.mic_source_unavailable_during_recording))
+                        micSourceSpinner.setSelection(camConfig.micSource.ordinal, false)
+                        return
+                    }
+
+                    camConfig.micSource = source
+                    if (camConfig.cameraProvider != null) {
+                        camConfig.startCamera(true)
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
+            }
+
         mScrollView = binding.settingsScrollview
         mScrollViewContent = binding.settingsScrollviewContent
 
         includeAudioSetting = binding.includeAudioSetting
+        micSourceSetting = binding.micSourceSetting
         enableEISSetting = binding.enableEisSetting
         selfIlluminationSetting = binding.selfIlluminationSetting
         videoQualitySetting = binding.videoQualitySetting
@@ -510,6 +543,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
     fun showOnlyRelevantSettings() {
         if (camConfig.isVideoMode) {
             includeAudioSetting.visibility = View.VISIBLE
+            micSourceSetting.visibility = View.VISIBLE
             videoQualitySetting.visibility = View.VISIBLE
             enableEISSetting.visibility = if (camConfig.canApplyVideoStabilization()) {
                 View.VISIBLE
@@ -518,6 +552,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
             }
         } else {
             includeAudioSetting.visibility = View.GONE
+            micSourceSetting.visibility = View.GONE
             enableEISSetting.visibility = View.GONE
             videoQualitySetting.visibility = View.GONE
         }
