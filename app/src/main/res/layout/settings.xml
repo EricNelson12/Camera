@@ -126,6 +126,21 @@
 
                 </FrameLayout>
 
+                <FrameLayout
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        android:id="@+id/orientation_lock_toggle_option"
+                        android:src="@drawable/orientation_lock_off_circle"
+                        android:layout_gravity="center"
+                        android:layout_width="@dimen/toggle_button_size"
+                        android:layout_height="@dimen/toggle_button_size"
+                        android:contentDescription="@string/orientation_lock_off"/>
+
+                </FrameLayout>
+
             </LinearLayout>
 
             <com.google.android.material.divider.MaterialDivider

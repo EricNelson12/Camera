@@ -1752,6 +1752,10 @@ open class MainActivity : AppCompatActivity(),
         sensorNotifier?.addListener(this)
     }
 
+    /** The capture orientation the user locked in settings, or null to use the accelerometer. */
+    fun orientationLockDegrees(): Int? =
+        if (this::camConfig.isInitialized) camConfig.orientationLock.degrees else null
+
     fun forceUpdateOrientationSensor() {
         sensorNotifier?.notifyListeners(true)
     }

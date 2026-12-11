@@ -99,7 +99,9 @@ class SensorOrientationChangeNotifier private constructor(
             var z : Float = filteredValues[2]
 
             var newOrientation = mOrientation
-            if (x < 5 && x > -5 && y > 5) newOrientation =
+            if (mainActivity.orientationLockDegrees() != null) {
+                // Orientation lock is on: ignore the accelerometer.
+            } else if (x < 5 && x > -5 && y > 5) newOrientation =
                 0 else if (x < -5 && y < 5 && y > -5) newOrientation =
                 90 else if (x < 5 && x > -5 && y < -5) newOrientation =
                 180 else if (x > 5 && y < 5 && y > -5) newOrientation = 270
@@ -197,7 +199,10 @@ class SensorOrientationChangeNotifier private constructor(
 
     fun notifyListeners(manualUpdate: Boolean = false) {
 
-        if (manualUpdate) {
+        val locked = mainActivity.orientationLockDegrees()
+        if (locked != null) {
+            mOrientation = locked
+        } else if (manualUpdate) {
             mOrientation = mainActivity.getRotation()
         }
 

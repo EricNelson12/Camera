@@ -64,6 +64,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
     private var aRToggle: ToggleButton
     var torchToggle: ToggleButton
     private var gridToggle: ImageView
+    private var orientationLockToggle: ImageView
     var videoQualitySpinner: Spinner
     private lateinit var vQAdapter: ArrayAdapter<String>
     private var focusTimeoutSpinner: Spinner
@@ -225,6 +226,19 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
                 CamConfig.GridType.GOLDEN_RATIO -> CamConfig.GridType.NONE
             }
             updateGridToggleUI()
+        }
+
+        orientationLockToggle = binding.orientationLockToggleOption
+        orientationLockToggle.setOnClickListener {
+            camConfig.orientationLock = when (camConfig.orientationLock) {
+                CamConfig.OrientationLock.OFF -> CamConfig.OrientationLock.LANDSCAPE
+                CamConfig.OrientationLock.LANDSCAPE -> CamConfig.OrientationLock.LANDSCAPE_FLIPPED
+                CamConfig.OrientationLock.LANDSCAPE_FLIPPED -> CamConfig.OrientationLock.PORTRAIT
+                CamConfig.OrientationLock.PORTRAIT -> CamConfig.OrientationLock.OFF
+            }
+            updateOrientationLockUI()
+            mActivity.forceUpdateOrientationSensor()
+            mActivity.showMessage(orientationLockToggle.contentDescription.toString())
         }
 
         videoQualitySpinner = binding.videoQualitySpinner
@@ -821,6 +835,22 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
         }
         gridToggle.setImageResource(icon)
         gridToggle.contentDescription = mActivity.getString(description)
+    }
+
+    fun updateOrientationLockUI() {
+        val (icon, description) = when (camConfig.orientationLock) {
+            CamConfig.OrientationLock.OFF ->
+                R.drawable.orientation_lock_off_circle to R.string.orientation_lock_off
+            CamConfig.OrientationLock.LANDSCAPE ->
+                R.drawable.orientation_landscape_circle to R.string.orientation_lock_landscape
+            CamConfig.OrientationLock.LANDSCAPE_FLIPPED ->
+                R.drawable.orientation_landscape_flipped_circle to
+                    R.string.orientation_lock_landscape_flipped
+            CamConfig.OrientationLock.PORTRAIT ->
+                R.drawable.orientation_portrait_circle to R.string.orientation_lock_portrait
+        }
+        orientationLockToggle.setImageResource(icon)
+        orientationLockToggle.contentDescription = mActivity.getString(description)
     }
 
     fun updateFlashMode() {

@@ -46,6 +46,10 @@
     <string name="grid_3x3">Grid 3 by 3</string>
     <string name="grid_4x4">Grid 4 by 4</string>
     <string name="grid_golden_ratio">Grid golden ratio</string>
+    <string name="orientation_lock_off">Orientation lock off</string>
+    <string name="orientation_lock_landscape">Locked to landscape</string>
+    <string name="orientation_lock_landscape_flipped">Locked to landscape (flipped)</string>
+    <string name="orientation_lock_portrait">Locked to portrait</string>
     <string name="scan_all_formats">Scan all barcode formats</string>
     <string name="stop_scanning_all_formats">Stop scanning all barcode formats</string>
     <string name="play_preview">Play Preview</string>

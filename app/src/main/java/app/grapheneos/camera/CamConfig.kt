@@ -94,6 +94,18 @@ class CamConfig(private val mActivity: MainActivity) {
         GOLDEN_RATIO
     }
 
+    /**
+     * Fixes the orientation photos and videos are saved in, instead of detecting it with the
+     * accelerometer. [degrees] uses the convention of SensorOrientationChangeNotifier.
+     * LANDSCAPE means the phone is held with its top to the left.
+     */
+    enum class OrientationLock(val degrees: Int?) {
+        OFF(null),
+        LANDSCAPE(270),
+        LANDSCAPE_FLIPPED(90),
+        PORTRAIT(0)
+    }
+
     object SettingValues {
 
         object Key {
@@ -101,6 +113,7 @@ class CamConfig(private val mActivity: MainActivity) {
             const val GEO_TAGGING = "geo_tagging"
             const val FLASH_MODE = "flash_mode"
             const val GRID = "grid"
+            const val ORIENTATION_LOCK = "orientation_lock"
 
             // obsolete, split into WAIT_FOR_FOCUS_LOCK and PHOTO_QUALITY
             const val EMPHASIS_ON_QUALITY = "emphasis_on_quality"
@@ -421,6 +434,14 @@ class CamConfig(private val mActivity: MainActivity) {
     private var cameraSelector: CameraSelector = CameraSelector.Builder()
         .requireLensFacing(DEFAULT_LENS_FACING)
         .build()
+
+    var orientationLock: OrientationLock
+        get() = OrientationLock.entries.getOrElse(
+            commonPref.getInt(SettingValues.Key.ORIENTATION_LOCK, 0)
+        ) { OrientationLock.OFF }
+        set(value) {
+            commonPref.edit().putInt(SettingValues.Key.ORIENTATION_LOCK, value.ordinal).apply()
+        }
 
     var gridType: GridType = SettingValues.Default.GRID_TYPE
         set(value) {
@@ -970,6 +991,7 @@ class CamConfig(private val mActivity: MainActivity) {
         )]
 
         mActivity.settingsDialog.updateGridToggleUI()
+        mActivity.settingsDialog.updateOrientationLockUI()
 
         commonPref.getString(SettingValues.Key.FOCUS_TIMEOUT, SettingValues.Default.FOCUS_TIMEOUT)
             ?.let {

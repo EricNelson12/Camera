@@ -67,7 +67,7 @@ android {
 
         getByName("debug") {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Camera d")
+            resValue("string", "app_name", "Camera (Lock)")
             // isDebuggable = false
         }
 
